@@ -1,0 +1,6 @@
+{% extends "web_mvc/base.html" %}
+{% block title %}Create – Povești{% endblock %}
+{% block content %}
+<h1 class="h3 mb-0">Create</h1><p class="text-muted">Poveste</p><hr>
+{% url 'stories_index' as back_url %}{% include "web_mvc/_form.html" %}
+{% endblock %}
