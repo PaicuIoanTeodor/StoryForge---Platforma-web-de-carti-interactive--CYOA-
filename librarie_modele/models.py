@@ -131,3 +131,40 @@ class Choices(models.Model):
         ordering = ["chapter_id", "sort_order", "id"]
 
 
+class Subscriptions(models.Model):
+    user = models.ForeignKey(Users, on_delete=models.PROTECT, db_column="user_id", related_name="subscriptions")
+    plan = models.ForeignKey(SubscriptionPlans, on_delete=models.PROTECT, db_column="plan_id", related_name="subscriptions")
+    status = models.CharField(max_length=10, db_default="active",
+                              choices=[("active", "activ"), ("canceled", "anulat"), ("expired", "expirat")])
+    period_start = models.DateTimeField()
+    period_end = models.DateTimeField()
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "subscriptions"
+        ordering = ["-created_at", "-id"]
+
+
+class Payments(models.Model):
+    """Plată (simulată). Se păstrează doar ultimele 4 cifre ale cardului."""
+    user = models.ForeignKey(Users, on_delete=models.PROTECT, db_column="user_id", related_name="payments")
+    subscription = models.ForeignKey(Subscriptions, on_delete=models.SET_NULL, db_column="subscription_id",
+                                     related_name="payments", blank=True, null=True)
+    description = models.CharField(max_length=200)
+    amount_minor = models.IntegerField()
+    currency = models.CharField(max_length=3)
+    status = models.CharField(max_length=10, choices=[("succeeded", "reușită"), ("failed", "eșuată")])
+    card_last4 = models.CharField(max_length=4, blank=True, null=True)
+    reference = models.CharField(max_length=60, blank=True, null=True)
+    failure_reason = models.CharField(max_length=200, blank=True, null=True)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "payments"
+        ordering = ["-created_at", "-id"]
+
+    @property
+    def amount(self):
+        return self.amount_minor / 100
+
+
