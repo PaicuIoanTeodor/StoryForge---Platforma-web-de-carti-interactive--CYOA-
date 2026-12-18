@@ -1,0 +1,17 @@
+{% extends "web_mvc/base.html" %}
+{% block title %}Details – {{ plan.name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-0">Details</h1><p class="text-muted">Plan de abonament</p><hr>
+<dl class="row" style="max-width: 800px">
+  <dt class="col-sm-4 text-sm-end">Nume</dt><dd class="col-sm-8">{{ plan.name }}</dd>
+  <dt class="col-sm-4 text-sm-end">Descriere</dt><dd class="col-sm-8">{{ plan.description|default:"–" }}</dd>
+  <dt class="col-sm-4 text-sm-end">Perioada de facturare</dt><dd class="col-sm-8">{{ plan.get_billing_interval_display }}</dd>
+  <dt class="col-sm-4 text-sm-end">Preț</dt><dd class="col-sm-8">{{ plan.price|floatformat:2 }} {{ plan.currency }}</dd>
+  <dt class="col-sm-4 text-sm-end">Tokenuri incluse</dt><dd class="col-sm-8">{{ plan.tokens_per_period }}</dd>
+  <dt class="col-sm-4 text-sm-end">Citire nelimitată</dt><dd class="col-sm-8">{% if plan.unlimited_reading %}da{% else %}nu{% endif %}</dd>
+  <dt class="col-sm-4 text-sm-end">Id preț procesator</dt><dd class="col-sm-8">{{ plan.provider_price_id|default:"–" }}</dd>
+  <dt class="col-sm-4 text-sm-end">Activ</dt><dd class="col-sm-8">{% if plan.is_active %}da{% else %}nu{% endif %}</dd>
+  <dt class="col-sm-4 text-sm-end">Creat la</dt><dd class="col-sm-8">{{ plan.created_at|date:"d.m.Y H:i" }}</dd>
+</dl>
+<p><a href="{% url 'subscriptions_edit' plan.id %}">Edit</a> | <a href="{% url 'subscriptions_index' %}">Back to List</a></p>
+{% endblock %}
