@@ -101,3 +101,33 @@ class Stories(models.Model):
         return self.status == "published" and not self.is_blocked and not self.is_deleted
 
 
+class Chapters(models.Model):
+    story = models.ForeignKey(Stories, on_delete=models.CASCADE, db_column="story_id", related_name="chapters")
+    number = models.SmallIntegerField()
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    token_cost = models.SmallIntegerField(blank=True, null=True)           # null = costul implicit al poveștii
+    is_deleted = models.BooleanField(db_default=False)                      # ștergere logică: capitolul cu deblocări/progres rămâne în baza de date
+
+    class Meta:
+        db_table = "chapters"
+        ordering = ["story_id", "number"]
+        # numărul e unic doar între capitolele vizibile: un capitol ascuns eliberează numărul
+        constraints = [models.UniqueConstraint(fields=["story", "number"], condition=models.Q(is_deleted=False), name="chapters_story_number_uq")]
+
+    def cost(self):
+        return self.story.default_chapter_cost if self.token_cost is None else self.token_cost
+
+
+class Choices(models.Model):
+    """O alegere afișată la finalul unui capitol; next_number = capitolul următor (null = final)."""
+    chapter = models.ForeignKey(Chapters, on_delete=models.CASCADE, db_column="chapter_id", related_name="choices")
+    text = models.CharField(max_length=300)
+    next_number = models.SmallIntegerField(blank=True, null=True)
+    sort_order = models.SmallIntegerField(db_default=0)
+
+    class Meta:
+        db_table = "choices"
+        ordering = ["chapter_id", "sort_order", "id"]
+
+
