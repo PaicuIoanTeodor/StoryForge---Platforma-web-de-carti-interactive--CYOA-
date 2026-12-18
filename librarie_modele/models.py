@@ -168,3 +168,37 @@ class Payments(models.Model):
         return self.amount_minor / 100
 
 
+class TokenWallets(models.Model):
+    user = models.OneToOneField(Users, on_delete=models.CASCADE, db_column="user_id", related_name="wallet")
+    balance = models.IntegerField(db_default=0)
+
+    class Meta:
+        db_table = "token_wallets"
+        constraints = [models.CheckConstraint(condition=Q(balance__gte=0), name="token_wallets_balance_ck")]
+
+
+class TokenTransactions(models.Model):
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="user_id", related_name="token_transactions")
+    amount = models.IntegerField()                                          # + credit, - cheltuială
+    kind = models.CharField(max_length=15, choices=[("purchase", "abonament"), ("pack", "pachet"), ("reading", "citire"),
+                                                    ("adjustment", "ajustare")])
+    description = models.CharField(max_length=200)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "token_transactions"
+        ordering = ["-created_at", "-id"]
+
+
+class ChapterUnlocks(models.Model):
+    """Capitolele deblocate de un utilizator (după deblocare se pot reciti gratuit)."""
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="user_id", related_name="unlocks")
+    chapter = models.ForeignKey(Chapters, on_delete=models.CASCADE, db_column="chapter_id", related_name="unlocks")
+    tokens_spent = models.SmallIntegerField(db_default=0)                    # tokenii plătiți la deblocare (pentru statisticile autorului)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "chapter_unlocks"
+        constraints = [models.UniqueConstraint(fields=["user", "chapter"], name="chapter_unlocks_uq")]
+
+
