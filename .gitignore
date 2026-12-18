@@ -1,0 +1,46 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+staticfiles/
+db.sqlite3
+
+# jurnale, cache, fișiere generate la rulare
+logs/
+*.log
+.cache/
+outbox/
+
+# dependențe instalate local și medii virtuale
+libs/
+.venv/
+venv/
+env/
+node_modules/
+
+# secrete și configurări locale (NU se urcă pe GitHub)
+.env
+.env.*
+*.local
+*.pem
+*.key
+local_settings.py
+
+# editor / sistem
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# documente de lucru și arhive
+*.zip
+*.docx
+~$*
+
+# scriptul care generează istoricul Git (nu face parte din aplicație)
+make_git_history.py
