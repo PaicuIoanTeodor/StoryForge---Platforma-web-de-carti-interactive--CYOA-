@@ -227,3 +227,18 @@ class AuditLogs(models.Model):
         ordering = ["-created_at", "-id"]
 
 
+class TokenPacks(models.Model):
+    """Pachet de tokenuri care se cumpără o singură dată (fără abonament)."""
+    name = models.CharField(max_length=80)
+    tokens = models.IntegerField()
+    price_minor = models.IntegerField()
+    currency = models.CharField(max_length=3, db_default="RON", choices=[("RON", "RON"), ("EUR", "EUR")])
+    is_active = models.BooleanField(db_default=True)
+
+    class Meta:
+        db_table = "token_packs"
+        ordering = ["price_minor"]
+        constraints = [models.CheckConstraint(condition=Q(tokens__gt=0), name="token_packs_tokens_ck"),
+                       models.CheckConstraint(condition=Q(price_minor__gte=0), name="token_packs_price_ck")]
+
+
