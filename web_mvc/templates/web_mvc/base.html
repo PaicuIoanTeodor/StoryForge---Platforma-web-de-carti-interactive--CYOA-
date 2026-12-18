@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StoryForge{% endblock %} – StoryForge</title>
+  <link rel="stylesheet" href="{% static 'web_mvc/bootstrap.min.css' %}">
+  <style>body{background:#f4f6fa} .navbar{background:#1f3864}.navbar .container-fluid{flex-wrap:wrap;gap:.4rem}.navbar a{color:#cdd6ea;text-decoration:none;margin-left:1rem}
+         .navbar a.active{color:#fff;font-weight:600}.brand{color:#fff;font-weight:600;font-size:1.15rem}</style>
+  <meta name="sf-token" content="{{ access_token }}"><meta name="sf-api" content="{{ api_base }}"><meta name="sf-uid" content="{{ current_user.id|default_if_none:'' }}">
+</head>
+<body>
+<nav class="navbar py-2"><div class="container-fluid">
+  {% if area == 'client' %}
+  <span class="brand">StoryForge</span>
+  <div>{% if current_user.role == 'admin' %}<a href="{% url 'admin_dashboard' %}" style="opacity:.7">→ Panou administrator</a>{% endif %}</div>
+  {% elif area == 'login' %}
+  <span class="brand">StoryForge</span><div></div>
+  {% else %}
+  <span class="brand">StoryForge <small style="opacity:.6">· Administrator</small></span>
+  <div><a href="{% url 'admin_dashboard' %}" class="{% if nav == 'dashboard' %}active{% endif %}">Panou</a>
+       <a href="{% url 'admin_users' %}" class="{% if nav == 'users' %}active{% endif %}">Utilizatori</a>
+       <a href="{% url 'admin_stories' %}" class="{% if nav == 'stories' %}active{% endif %}">Povești</a>
+       <a href="{% url 'admin_reports' %}" class="{% if nav == 'reports' %}active{% endif %}">Raportări</a>
+       <a href="{% url 'subscriptions_index' %}" class="{% if nav == 'plans' %}active{% endif %}">Planuri (MVC)</a>
+       <a href="{% url 'admin_plans_api' %}" class="{% if nav == 'plans_api' %}active{% endif %}">Planuri (API)</a>
+       <a href="{% url 'admin_payments' %}" class="{% if nav == 'payments' %}active{% endif %}">Plăți</a>
+       <a href="{% url 'admin_audit' %}" class="{% if nav == 'audit' %}active{% endif %}">Audit</a>
+       <a href="{% url 'user_page' %}" style="opacity:.6">→ Pagina utilizatorului</a></div>
+  {% endif %}
+  {% if current_user %}
+  <div class="d-flex align-items-center" style="gap:.5rem">
+    <span class="small" style="color:#cdd6ea">{{ current_user }} <span class="badge text-bg-{% if current_user.role == 'admin' %}warning{% else %}light{% endif %}">{{ current_user.get_role_display }}</span></span>
+    {% if demo_mode %}<form method="post" action="{% url 'login_demo' %}" class="m-0">{% csrf_token %}{% if request.path|slice:":13" == "/admin-panel/" %}<input type="hidden" name="next" value="{{ request.path }}">{% endif %}
+      <select name="user_id" class="form-select form-select-sm" style="width:auto" title="Comutator demo: autentifică-te ca…" onchange="this.form.submit()">
+      {% for a in demo_accounts %}<option value="{{ a.id }}" {% if a.id == current_user.id %}selected{% endif %}>{{ a }} ({{ a.get_role_display }})</option>{% endfor %}</select></form>{% endif %}
+    <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}<button id="btn-logout" class="btn btn-sm btn-outline-light">Ieși</button></form>
+  </div>
+  {% endif %}
+</div></nav>
+<main class="container-fluid py-3 px-4">
+  {% for m in messages %}<div class="alert alert-{% if m.level_tag == 'error' %}danger{% else %}success{% endif %} py-2">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body></html>

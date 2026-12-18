@@ -1,0 +1,19 @@
+{# Formularul comun pentru Create și Edit (partial view) #}
+<form method="post" novalidate style="max-width: 800px">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}
+    <div class="row mb-3">
+      <label class="col-sm-4 col-form-label text-sm-end" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <div class="col-sm-8">
+        {% if field.field.widget.input_type == "checkbox" %}<div class="form-check pt-2">{{ field }}</div>{% else %}{{ field }}{% endif %}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+  <div class="row"><div class="col-sm-8 offset-sm-4">
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-link" href="{{ back_url }}">Back to List</a>
+  </div></div>
+</form>
