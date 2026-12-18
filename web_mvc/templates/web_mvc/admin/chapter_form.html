@@ -1,0 +1,5 @@
+{% extends "web_mvc/base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-0">{{ title }}</h1><p class="text-muted">{{ story.title }}</p><hr>
+{% url 'admin_story' story.id as back_url %}{% include "web_mvc/_form.html" %}
+{% endblock %}

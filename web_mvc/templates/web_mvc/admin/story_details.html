@@ -1,0 +1,29 @@
+{% extends "web_mvc/base.html" %}{% block title %}{{ story.title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ story.title }}</h1>
+<p class="text-muted">de {{ story.author }} · {{ story.get_status_display }} · slug <code>{{ story.slug }}</code> · cost implicit {{ story.default_chapter_cost }} tokenuri</p>
+<p style="max-width:760px">{{ story.synopsis|default:"Fără sinopsis." }}</p>
+{% if story.is_deleted %}
+  <div class="alert alert-secondary">Povestea este ștearsă (logic) din {{ story.deleted_at|date:"d.m.Y H:i" }}.
+    <form method="post" action="{% url 'admin_story_restore' story.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Restaurează</button></form></div>
+{% else %}
+  {% if story.is_blocked %}
+  <div class="alert alert-danger"><b>Poveste blocată.</b> Motiv: {{ story.block_reason }}
+    <form method="post" action="{% url 'admin_story_unblock' story.id %}" class="d-inline ms-2">{% csrf_token %}<button class="btn btn-sm btn-success">Deblochează</button></form></div>
+  {% else %}
+  <form method="post" action="{% url 'admin_story_block' story.id %}" class="card card-body shadow-sm mb-3" style="max-width:640px">{% csrf_token %}
+    <label class="form-label fw-semibold">Blochează povestea</label>{{ form.reason }}<div><button class="btn btn-danger btn-sm mt-2">Blochează</button></div></form>
+  {% endif %}
+  <p><a class="btn btn-outline-primary btn-sm" href="{% url 'admin_story_edit' story.id %}">Editează</a>
+     <form method="post" action="{% url 'admin_story_delete' story.id %}" class="d-inline" onsubmit="return confirm('Ștergi povestea? (ștergere logică, se poate restaura)')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Șterge</button></form></p>
+{% endif %}
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2"><h2 class="h5 mb-0">Capitole</h2>
+  {% if not story.is_deleted %}<a href="{% url 'admin_chapter_create' story.id %}" class="btn btn-primary btn-sm">Capitol nou</a>{% endif %}</div>
+<div class="card shadow-sm"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>#</th><th>Titlu</th><th>Cost</th><th></th></tr></thead><tbody>
+{% for c in chapters %}
+  <tr><td>{{ c.number }}</td><td>{{ c.title }}</td><td>{% if c.token_cost is None %}implicit ({{ story.default_chapter_cost }}){% else %}{{ c.token_cost }}{% endif %}</td>
+    <td class="text-end text-nowrap">{% if not story.is_deleted %}<a href="{% url 'admin_chapter_edit' story.id c.id %}">Edit</a> |
+      <form method="post" action="{% url 'admin_chapter_delete' story.id c.id %}" class="d-inline" onsubmit="return confirm('Ștergi capitolul?')">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">Șterge</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Niciun capitol.</td></tr>{% endfor %}</tbody></table></div>
+<p class="mt-3"><a href="{% url 'admin_stories' %}">← Povești</a></p>
+{% endblock %}
