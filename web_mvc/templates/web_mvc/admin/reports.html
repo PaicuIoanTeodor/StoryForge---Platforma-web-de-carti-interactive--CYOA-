@@ -1,0 +1,24 @@
+{% extends "web_mvc/base.html" %}{% block title %}Raportări{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Coadă de moderare</h1>
+  <div class="btn-group btn-group-sm">
+    <a class="btn btn-outline-primary {% if status == 'open' %}active{% endif %}" href="?status=open">Deschise ({{ open_count }})</a>
+    <a class="btn btn-outline-primary {% if status == 'resolved' %}active{% endif %}" href="?status=resolved">Rezolvate</a>
+    <a class="btn btn-outline-primary {% if status == 'dismissed' %}active{% endif %}" href="?status=dismissed">Respinse</a></div></div>
+{% for r in reports %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between"><div><a class="fw-semibold" href="{% url 'admin_story' r.story_id %}">{{ r.story.title }}</a>
+    <span class="text-muted small">· autor: <a href="{% url 'admin_user' r.story.author_id %}">{{ r.story.author }}</a>{% if r.story.is_blocked %} <span class="badge text-bg-danger">blocată</span>{% endif %}{% if r.story.author.status == 'suspended' %} <span class="badge text-bg-danger">autor blocat</span>{% endif %}</span></div>
+    <span class="text-muted small">{{ r.created_at|date:"d.m.Y H:i" }} · raportat de {{ r.reporter }}</span></div>
+  <p class="mb-2 mt-2">„{{ r.reason }}”</p>
+  {% if r.status == 'open' %}
+  <form method="post" action="{% url 'admin_report_resolve' r.id %}" class="d-flex flex-wrap align-items-start" style="gap:.5rem">{% csrf_token %}
+    <input name="note" class="form-control form-control-sm" style="max-width:360px" placeholder="Motiv / notă (obligatoriu pentru blocare)">
+    <button name="action" value="block_story" class="btn btn-sm btn-danger">Blochează povestea</button>
+    <button name="action" value="ban_author" class="btn btn-sm btn-outline-danger">Blochează autorul</button>
+    <button name="action" value="dismiss" class="btn btn-sm btn-outline-secondary">Respinge</button></form>
+  {% else %}<div class="small"><span class="badge text-bg-{% if r.status == 'resolved' %}success{% else %}secondary{% endif %}">{{ r.get_status_display }}</span>
+    {{ r.resolution|default:"" }} {% if r.resolved_by %}· de {{ r.resolved_by }}, {{ r.resolved_at|date:"d.m.Y H:i" }}{% endif %}</div>{% endif %}
+</div></div>
+{% empty %}<div class="text-muted">Nicio raportare în această categorie.</div>{% endfor %}
+{% endblock %}
