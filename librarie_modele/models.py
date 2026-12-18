@@ -242,3 +242,42 @@ class TokenPacks(models.Model):
                        models.CheckConstraint(condition=Q(price_minor__gte=0), name="token_packs_price_ck")]
 
 
+class Reviews(models.Model):
+    """Recenzia unui utilizator pentru o poveste (nota 1-5 + comentariu); un utilizator are cel mult o recenzie per poveste."""
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="user_id", related_name="reviews")
+    story = models.ForeignKey(Stories, on_delete=models.CASCADE, db_column="story_id", related_name="reviews")
+    rating = models.SmallIntegerField()
+    comment = models.CharField(max_length=1000, blank=True, null=True)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "reviews"
+        ordering = ["-created_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["user", "story"], name="reviews_uq"),
+                       models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5), name="reviews_rating_ck")]
+
+
+class Favorites(models.Model):
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="user_id", related_name="favorites")
+    story = models.ForeignKey(Stories, on_delete=models.CASCADE, db_column="story_id", related_name="favorited_by")
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "favorites"
+        ordering = ["-created_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["user", "story"], name="favorites_uq")]
+
+
+class ReadingProgress(models.Model):
+    """Ultimul capitol deschis de un utilizator într-o poveste („continuă de unde ai rămas”)."""
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="user_id", related_name="reading_progress")
+    story = models.ForeignKey(Stories, on_delete=models.CASCADE, db_column="story_id", related_name="progress")
+    chapter = models.ForeignKey(Chapters, on_delete=models.CASCADE, db_column="chapter_id", related_name="progress")
+    updated_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "reading_progress"
+        ordering = ["-updated_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["user", "story"], name="reading_progress_uq")]
+
+
