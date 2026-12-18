@@ -1,0 +1,20 @@
+{% extends "web_mvc/base.html" %}{% block title %}Autentificare{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:420px">
+  <h1 class="h4 mb-3">Autentificare</h1>
+  <form method="post" action="{% url 'login' %}" class="card card-body shadow-sm mb-3">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <input name="username" class="form-control mb-2" placeholder="Utilizator" autocomplete="username" required>
+    <input name="password" type="password" class="form-control mb-2" placeholder="Parolă" autocomplete="current-password" required>
+    <button class="btn btn-primary">Intră</button>
+    <div class="form-text mt-2">Autentificarea creează sesiunea pe site; aplicația apelează API-ul cu tokenul de acces (<code>POST /api/login</code> îl întoarce și altor clienți).</div>
+  </form>
+  {% if demo_mode %}
+  <div class="card card-body shadow-sm"><div class="fw-semibold mb-2">Demonstrație (fără parolă)</div>
+    <form method="post" action="{% url 'login_demo' %}" class="d-flex flex-wrap" style="gap:.5rem">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      {% for a in demo_accounts %}<button name="user_id" value="{{ a.id }}" class="btn btn-sm btn-outline-secondary">{{ a }} ({{ a.get_role_display }}){% if a.status == 'suspended' %} – blocat{% endif %}</button>{% endfor %}
+    </form>
+    <div class="form-text mt-2">Conturile de test au parola <code>parola123</code>. Comutatorul apare și în bara de sus după autentificare.</div></div>
+  {% endif %}
+</div>
+{% endblock %}
