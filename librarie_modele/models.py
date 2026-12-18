@@ -202,3 +202,28 @@ class ChapterUnlocks(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "chapter"], name="chapter_unlocks_uq")]
 
 
+class Notifications(models.Model):
+    """Creată de consumatorul de evenimente „notificări”."""
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="user_id", related_name="notifications")
+    message = models.CharField(max_length=500)
+    is_read = models.BooleanField(db_default=False)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "notifications"
+        ordering = ["-created_at", "-id"]
+
+
+class AuditLogs(models.Model):
+    """Creată de consumatorul de evenimente „audit”."""
+    event = models.CharField(max_length=40)
+    entity = models.CharField(max_length=30)
+    entity_id = models.BigIntegerField(blank=True, null=True)
+    detail = models.CharField(max_length=500, blank=True, null=True)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "audit_logs"
+        ordering = ["-created_at", "-id"]
+
+
