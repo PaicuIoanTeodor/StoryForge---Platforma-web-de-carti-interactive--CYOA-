@@ -1,0 +1,32 @@
+{% extends "web_mvc/base.html" %}{% block title %}{{ u.username }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ u }} <small class="text-muted">({{ u.username }})</small></h1>
+<p class="text-muted">{{ u.email }} · cont creat la {{ u.created_at|date:"d.m.Y" }}</p>
+{% if u.status == 'deleted' %}
+<div class="alert alert-secondary"><b>Cont șters (logic).</b> Rămâne în baza de date și poate fi restaurat.
+  <form method="post" action="{% url 'admin_user_restore' u.id %}" class="mt-2">{% csrf_token %}<button class="btn btn-sm btn-success">Restaurează</button></form></div>
+{% else %}
+<div class="d-flex gap-2 mb-3">
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_user_edit' u.id %}">Editează</a>
+  <form method="post" action="{% url 'admin_user_delete' u.id %}" onsubmit="return confirm('Ștergi utilizatorul {{ u.username }}?')">{% csrf_token %}
+    <button class="btn btn-sm btn-outline-danger">Șterge</button></form>
+</div>
+{% if u.status == 'suspended' %}
+<div class="alert alert-danger"><b>Utilizator blocat</b> din {{ u.banned_at|date:"d.m.Y H:i" }}.<br><b>Motivul:</b> {{ u.ban_reason }}
+  <form method="post" action="{% url 'admin_user_unban' u.id %}" class="mt-2">{% csrf_token %}<button class="btn btn-sm btn-success">Reactivează contul</button></form></div>
+{% else %}
+<form method="post" action="{% url 'admin_user_ban' u.id %}" class="card card-body shadow-sm mb-3" style="max-width:640px">{% csrf_token %}
+  <label class="form-label fw-semibold">Blochează utilizatorul (ban)</label>{{ form.reason }}
+  <div><button class="btn btn-danger btn-sm mt-2">Blochează</button></div></form>
+{% endif %}
+{% endif %}
+<div class="row g-3">
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Sold tokenuri</div><div class="fs-3">{{ balance }}</div>
+    <div class="text-muted small mt-2">Abonament</div>{% if sub %}{{ sub.plan.name }} ({{ sub.get_status_display }}) până la {{ sub.period_end|date:"d.m.Y" }}{% else %}–{% endif %}</div></div></div>
+  <div class="col-md-8"><div class="card shadow-sm"><div class="card-header">Ultimele plăți</div><table class="table table-sm mb-0"><tbody>
+    {% for p in payments %}<tr><td>{{ p.created_at|date:"d.m.Y H:i" }}</td><td>{{ p.description }}</td><td class="text-end">{{ p.amount|floatformat:2 }} {{ p.currency }}</td>
+      <td>{% if p.status == 'succeeded' %}<span class="badge text-bg-success">reușită</span>{% else %}<span class="badge text-bg-danger" title="{{ p.failure_reason }}">eșuată</span>{% endif %}</td></tr>
+    {% empty %}<tr><td class="text-muted">Nicio plată.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<p class="mt-3"><a href="{% url 'admin_users' %}">← Utilizatori</a></p>
+{% endblock %}

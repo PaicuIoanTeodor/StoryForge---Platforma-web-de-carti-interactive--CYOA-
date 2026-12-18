@@ -1,0 +1,21 @@
+{% extends "web_mvc/base.html" %}{% block title %}Utilizatori{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Utilizatori</h1>
+  <div class="d-flex gap-2 align-items-center">
+    {% if show_deleted %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'admin_users' %}">Ascunde cei șterși</a>
+    {% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'admin_users' %}?sterse=1">Arată și cei șterși</a>{% endif %}
+    <a class="btn btn-sm btn-primary" href="{% url 'admin_user_create' %}">Utilizator nou</a>
+  </div>
+</div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Utilizator</th><th>Nume</th><th>Email</th><th>Stare</th><th>Motiv blocare</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr><td><code>{{ u.username }}</code></td><td>{{ u.display_name|default:"–" }}</td><td>{{ u.email }}</td>
+      <td>{% if u.status == 'active' %}<span class="badge text-bg-success">activ</span>{% elif u.status == 'deleted' %}<span class="badge text-bg-secondary">șters</span>{% else %}<span class="badge text-bg-danger">blocat</span>{% endif %}</td>
+      <td class="text-danger small">{{ u.ban_reason|default:"" }}</td>
+      <td class="text-end"><a href="{% url 'admin_user' u.id %}">Detalii</a>{% if u.status != 'deleted' %} · <a href="{% url 'admin_user_edit' u.id %}">Editează</a>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endblock %}
