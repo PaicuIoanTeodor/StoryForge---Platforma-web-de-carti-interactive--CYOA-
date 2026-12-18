@@ -60,3 +60,44 @@ class SubscriptionPlans(models.Model):
         return self.price_minor / 100
 
 
+class ActiveStoriesManager(models.Manager):
+    """Manager-ul implicit: ascunde poveștile șterse logic (is_deleted = true)."""
+    def get_queryset(self):
+        return super().get_queryset().filter(is_deleted=False)
+
+
+class Stories(models.Model):
+    """Povestea (cartea interactivă); cheia străină author_id leagă povestea de utilizatorul-autor."""
+    author = models.ForeignKey(Users, on_delete=models.PROTECT, db_column="author_id", related_name="stories")
+    title = models.CharField(max_length=200)
+    slug = models.CharField(max_length=220, unique=True)
+    synopsis = models.TextField(blank=True, null=True)
+    language = models.CharField(max_length=5, db_default="ro")
+    maturity_rating = models.CharField(max_length=10, db_default="all",
+                                       choices=[("all", "toate vârstele"), ("teen", "adolescenți"), ("mature", "adulți")])
+    status = models.CharField(max_length=15, db_default="draft", choices=[
+        ("draft", "ciornă"), ("in_review", "în revizuire"), ("published", "publicată"),
+        ("rejected", "respinsă"), ("suspended", "suspendată"), ("archived", "arhivată")])
+    default_chapter_cost = models.SmallIntegerField(db_default=1)
+    rating_avg = models.DecimalField(max_digits=3, decimal_places=2, db_default=0)
+    is_blocked = models.BooleanField(db_default=False)                       # blocată de administrator
+    block_reason = models.CharField(max_length=500, blank=True, null=True)
+    is_deleted = models.BooleanField(db_default=False)                       # ștergere logică
+    deleted_at = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(db_default=Now())
+
+    objects = ActiveStoriesManager()          # fără poveștile șterse logic
+    all_objects = models.Manager()            # toate (pentru administrare și restaurare)
+
+    class Meta:
+        db_table = "stories"
+        ordering = ["-created_at"]
+        constraints = [models.CheckConstraint(condition=Q(default_chapter_cost__gte=0), name="stories_cost_ck")]
+
+
+    @property
+    def is_visible(self):
+        """Povestea poate fi citită de clienți."""
+        return self.status == "published" and not self.is_blocked and not self.is_deleted
+
+
