@@ -1,0 +1,10 @@
+{% extends "web_mvc/base.html" %}{% block title %}Plăți{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Plăți</h1>
+  <div><a href="?" class="btn btn-sm btn-outline-secondary">Toate</a> <a href="?stare=succeeded" class="btn btn-sm btn-outline-success">Reușite</a> <a href="?stare=failed" class="btn btn-sm btn-outline-danger">Eșuate</a></div></div>
+<div class="card shadow-sm"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Data</th><th>Utilizator</th><th>Descriere</th><th class="text-end">Sumă</th><th>Card</th><th>Stare</th></tr></thead><tbody>
+{% for p in payments %}<tr><td class="text-nowrap">{{ p.created_at|date:"d.m.Y H:i" }}</td><td><a href="{% url 'admin_user' p.user_id %}">{{ p.user.username }}</a></td><td>{{ p.description }}</td>
+  <td class="text-end">{{ p.amount|floatformat:2 }} {{ p.currency }}</td><td>{% if p.card_last4 %}•••• {{ p.card_last4 }}{% endif %}</td>
+  <td>{% if p.status == 'succeeded' %}<span class="badge text-bg-success">reușită</span>{% else %}<span class="badge text-bg-danger">eșuată</span> <span class="small text-muted">{{ p.failure_reason }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Nicio plată.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
