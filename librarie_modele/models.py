@@ -281,3 +281,22 @@ class ReadingProgress(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "story"], name="reading_progress_uq")]
 
 
+class Reports(models.Model):
+    """Raportarea unei povești de către un cititor; administratorul o rezolvă din coada de moderare."""
+    reporter = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="reporter_id", related_name="reports_made")
+    story = models.ForeignKey(Stories, on_delete=models.CASCADE, db_column="story_id", related_name="reports")
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=10, db_default="open",
+                              choices=[("open", "deschisă"), ("resolved", "rezolvată"), ("dismissed", "respinsă")])
+    resolution = models.CharField(max_length=500, blank=True, null=True)
+    resolved_by = models.ForeignKey(Users, on_delete=models.SET_NULL, db_column="resolved_by_id", related_name="reports_resolved",
+                                    blank=True, null=True)
+    created_at = models.DateTimeField(db_default=Now())
+    resolved_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        db_table = "reports"
+        ordering = ["status", "-created_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["reporter", "story"], condition=Q(status="open"), name="reports_open_uq")]
+
+
