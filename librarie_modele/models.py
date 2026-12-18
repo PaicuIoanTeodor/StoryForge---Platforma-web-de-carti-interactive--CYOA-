@@ -300,3 +300,29 @@ class Reports(models.Model):
         constraints = [models.UniqueConstraint(fields=["reporter", "story"], condition=Q(status="open"), name="reports_open_uq")]
 
 
+class ForumThreads(models.Model):
+    """Subiect de discuție din forum (recenzii, ajutor, anunțuri ale autorilor, discuții generale); poate fi legat de o poveste."""
+    CATEGORIES = [("general", "General"), ("recenzii", "Recenzii și recomandări"), ("autori", "Colțul autorilor"), ("ajutor", "Ajutor și sugestii")]
+    author = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="author_id", related_name="forum_threads")
+    story = models.ForeignKey(Stories, on_delete=models.SET_NULL, db_column="story_id", related_name="forum_threads", blank=True, null=True)
+    category = models.CharField(max_length=10, db_default="general", choices=CATEGORIES)
+    title = models.CharField(max_length=150)
+    is_deleted = models.BooleanField(db_default=False)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "forum_threads"
+        ordering = ["-created_at", "-id"]
+
+
+class ForumPosts(models.Model):
+    """Mesaj dintr-un subiect; ștergerea este logică (is_deleted), ca moderatorul să poată vedea ce s-a întâmplat."""
+    thread = models.ForeignKey(ForumThreads, on_delete=models.CASCADE, db_column="thread_id", related_name="posts")
+    author = models.ForeignKey(Users, on_delete=models.CASCADE, db_column="author_id", related_name="forum_posts")
+    body = models.CharField(max_length=2000)
+    is_deleted = models.BooleanField(db_default=False)
+    created_at = models.DateTimeField(db_default=Now())
+
+    class Meta:
+        db_table = "forum_posts"
+        ordering = ["created_at", "id"]
